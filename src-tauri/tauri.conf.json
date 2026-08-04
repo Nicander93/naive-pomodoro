@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "番茄钟",
+  "version": "0.1.0",
+  "identifier": "com.naive.pomodoro",
+  "build": {
+    "beforeDevCommand": "pnpm.cmd dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm.cmd build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "番茄钟",
+        "width": 360,
+        "height": 480,
+        "minWidth": 340,
+        "minHeight": 440,
+        "resizable": false,
+        "center": true
+      }
+    ],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" }
+    }
+  }
+}
