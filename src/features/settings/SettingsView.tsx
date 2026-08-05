@@ -176,7 +176,7 @@ export function SettingsView({ value, onSaved, onBack }: {
                 <TomatoMark className="about-tomato" />
                 <h2>番茄钟</h2>
                 <p>保持一点专注，遇见更好的自己。</p>
-                <small>版本 0.1.2</small>
+                <small>版本 0.1.3</small>
                 <div className="about-links">
                   <button type="button" className="text-link">检查更新</button>
                   <button type="button" className="text-link">用户协议</button>
