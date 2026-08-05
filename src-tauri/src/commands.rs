@@ -64,7 +64,8 @@ fn remind(app: &AppHandle, state: &AppState, done: &Completion) {
         let window = app.get_webview_window("reminder").or_else(|| {
             WebviewWindowBuilder::new(app, "reminder", WebviewUrl::App("index.html".into()))
                 .title(title)
-                .inner_size(380.0, 260.0)
+                .inner_size(400.0, 330.0)
+                .min_inner_size(360.0, 300.0)
                 .resizable(false)
                 .decorations(false)
                 .always_on_top(true)
