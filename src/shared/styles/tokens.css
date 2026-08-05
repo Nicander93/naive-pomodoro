@@ -1,16 +1,25 @@
 :root {
-  --bg: #f5efe1;
+  --bg: #f9f5eb;
   --surface: #fffaf0;
   --surface-deep: #eee3d0;
-  --text-primary: #292722;
-  --text-secondary: #777064;
-  --accent: #d85645;
+  --text-primary: #3c332d;
+  --text-secondary: #8a8178;
+  --accent: #d95f4d;
   --accent-soft: #f0c2b7;
+  --accent-break: #5e8868;
+  --accent-break-soft: #c5d6c8;
+  --ring-track: #e8e0d5;
   --line: #4c463c;
   --line-soft: #d8cdbb;
   --success: #5e8868;
   --ink-shadow: rgba(79, 58, 39, .16);
-  font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  --font-display: "Ma Shan Zheng", "STKaiti", "KaiTi", cursive;
+  --font-body: "Noto Sans SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  font-family: var(--font-body);
   color: var(--text-primary);
   background: var(--bg);
 }
+:root[data-theme="green"] { --accent: #5e8868; --accent-soft: #c5d6c8; }
+:root[data-theme="blue"] { --accent: #4a7c9b; --accent-soft: #c5d6e4; }
+:root[data-theme="purple"] { --accent: #7a6a9b; --accent-soft: #d8d0e8; }
+:root[data-theme="gray"] { --accent: #6e6a66; --accent-soft: #d8d4ce; }

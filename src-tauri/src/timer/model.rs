@@ -48,6 +48,12 @@ pub struct AppSettings {
     pub launch_at_login: bool,
     pub close_to_tray: bool,
     pub show_window_on_launch: bool,
+    #[serde(default = "default_theme_color")]
+    pub theme_color: String,
+}
+
+fn default_theme_color() -> String {
+    "red".into()
 }
 
 impl Default for AppSettings {
@@ -67,6 +73,7 @@ impl Default for AppSettings {
             launch_at_login: false,
             close_to_tray: true,
             show_window_on_launch: true,
+            theme_color: default_theme_color(),
         }
     }
 }
@@ -92,6 +99,9 @@ impl AppSettings {
         }
         if !["soft-bell", "wood-tap", "simple-chime"].contains(&self.sound_id.as_str()) {
             return Err("未知的提示音类型");
+        }
+        if !["red", "green", "blue", "purple", "gray"].contains(&self.theme_color.as_str()) {
+            return Err("未知的主题颜色");
         }
         if !self.reminder_window_enabled && !self.native_notification_enabled && !self.sound_enabled
         {

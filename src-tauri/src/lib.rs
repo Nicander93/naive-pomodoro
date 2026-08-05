@@ -30,7 +30,7 @@ fn setup_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
     let status = MenuItem::with_id(app, "status", "🍅 准备开始", false, None::<&str>)?;
     let open = MenuItem::with_id(app, "open", "打开番茄钟", true, None::<&str>)?;
     let toggle = MenuItem::with_id(app, "toggle_pause", "开始", true, None::<&str>)?;
-    let reset = MenuItem::with_id(app, "reset", "重新开始", false, None::<&str>)?;
+    let reset = MenuItem::with_id(app, "reset", "重置", false, None::<&str>)?;
     let skip = MenuItem::with_id(app, "skip", "跳过当前阶段", false, None::<&str>)?;
     let settings = MenuItem::with_id(app, "settings", "设置", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;
@@ -38,7 +38,15 @@ fn setup_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
     let menu = Menu::with_items(
         app,
         &[
-            &status, &open, &toggle, &reset, &skip, &separator, &settings, &quit,
+            &status,
+            &separator,
+            &open,
+            &toggle,
+            &reset,
+            &skip,
+            &separator,
+            &settings,
+            &quit,
         ],
     )?;
     TrayIconBuilder::with_id("main-tray")

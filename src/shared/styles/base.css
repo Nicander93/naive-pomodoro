@@ -4,5 +4,13 @@ body { user-select: none; }
 button, input, select { font: inherit; color: inherit; }
 button { border: 0; cursor: pointer; }
 button:disabled { opacity: .55; cursor: wait; }
+.app-frame {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  overflow: hidden;
+}
+.app-body { flex: 1; min-height: 0; position: relative; }
 .app-shell { min-height: 100%; display: grid; place-items: center; color: var(--text-secondary); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

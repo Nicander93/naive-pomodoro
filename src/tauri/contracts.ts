@@ -6,6 +6,7 @@ export interface AppSettings {
   autoStartNextPhase: boolean; reminderWindowEnabled: boolean; nativeNotificationEnabled: boolean
   soundEnabled: boolean; soundId: string; soundVolume: number; soundRepeatCount: number
   launchAtLogin: boolean; closeToTray: boolean; showWindowOnLaunch: boolean
+  themeColor: string
 }
 export interface DailyStatistics { date: string; completedFocusCount: number; focusedMinutes: number; completedSessionIds: string[] }
 export interface TimerCompletedEvent { sessionId: string; phase: TimerPhase; nextPhase: TimerPhase }

@@ -337,7 +337,8 @@ pub fn tick(app: &AppHandle, state: &AppState) {
                 let text = match snapshot.status {
                     crate::timer::TimerStatus::Running => "暂停",
                     crate::timer::TimerStatus::Paused => "继续",
-                    _ => "开始",
+                    crate::timer::TimerStatus::Completed => "开始下一阶段",
+                    crate::timer::TimerStatus::Idle => "开始",
                 };
                 let _ = item.set_text(text);
             }
