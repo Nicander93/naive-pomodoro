@@ -45,3 +45,4 @@ jobs:
           releaseBody: Windows installer generated from ${{ github.sha }}.
           releaseDraft: false
           prerelease: false
+          releaseAssetNamePattern: naive-pomodoro-v[version]_[arch][setup][ext]

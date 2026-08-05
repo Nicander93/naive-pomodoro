@@ -1,13 +1,15 @@
 :root {
-  --bg: #f7f3e9;
-  --surface: #fffdf7;
-  --text-primary: #2f302d;
-  --text-secondary: #77766f;
-  --accent: #d95c4f;
-  --accent-soft: #f2c6be;
-  --line: #55564f;
-  --line-soft: #d9d3c6;
-  --success: #678c70;
+  --bg: #f5efe1;
+  --surface: #fffaf0;
+  --surface-deep: #eee3d0;
+  --text-primary: #292722;
+  --text-secondary: #777064;
+  --accent: #d85645;
+  --accent-soft: #f0c2b7;
+  --line: #4c463c;
+  --line-soft: #d8cdbb;
+  --success: #5e8868;
+  --ink-shadow: rgba(79, 58, 39, .16);
   font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
   color: var(--text-primary);
   background: var(--bg);

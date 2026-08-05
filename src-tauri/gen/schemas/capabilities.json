@@ -1,1 +1,1 @@
-{"main-window":{"identifier":"main-window","description":"主窗口的最小权限","local":true,"windows":["main"],"permissions":["core:default"]}}
+{"main-window":{"identifier":"main-window","description":"主窗口的最小权限","local":true,"windows":["main"],"permissions":["core:default"]},"reminder-window":{"identifier":"reminder-window","description":"提醒窗口的最小权限","local":true,"windows":["reminder"],"permissions":["core:default"]}}
