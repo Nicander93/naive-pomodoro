@@ -1,7 +1,7 @@
 import { timerCommands } from '../../tauri/commands'
 import type { DailyStatistics, TimerPhase, TimerSnapshot } from '../../tauri/contracts'
 import { TodaySummary } from '../statistics/TodaySummary'
-import { CoffeeMark, GearMark, ResetMark, SkipMark, TomatoMark } from '../../shared/components/Marks'
+import { CoffeeMark, GearMark, PauseMark, PlayMark, ResetMark, SkipMark, TomatoMark } from '../../shared/components/Marks'
 
 const RING = 2 * Math.PI * 96
 const phaseLabel: Record<TimerPhase, string> = { focus: '专注时间', shortBreak: '短休息', longBreak: '长休息' }
@@ -19,7 +19,7 @@ function cycleLabel(s: TimerSnapshot, interval: number) {
     ? (s.completedFocusCount % interval) + 1
     : ((s.completedFocusCount - 1 + interval) % interval) + 1
   const prefix = s.phase === 'focus' ? '专注中' : '休息中'
-  return `${prefix}，第 ${n}/${interval} 个番茄`
+  return `${prefix} · 第 ${n}/${interval} 个番茄`
 }
 
 const time = (ms: number) => {
@@ -45,8 +45,14 @@ export function TimerView({ snapshot, statistics, longBreakInterval = 4, busy, o
       ? [isBreak ? '继续休息' : '继续专注', timerCommands.resume] as const
       : snapshot.status === 'completed'
         ? ['开始下一阶段', timerCommands.startNextPhase] as const
-        : ['开始专注', timerCommands.start] as const
+        : (isBreak ? ['开始休息', timerCommands.start] as const : ['开始专注', timerCommands.start] as const)
   const cycle = cycleLabel(snapshot, longBreakInterval)
+
+  const mainIcon = snapshot.status === 'running'
+    ? (runningBreak ? <PlayMark /> : <PauseMark />)
+    : snapshot.status === 'paused'
+      ? <PlayMark />
+      : null
 
   return <main className="timer-page" data-phase={snapshot.phase} data-status={snapshot.status}>
     <header className="topbar">
@@ -65,8 +71,12 @@ export function TimerView({ snapshot, statistics, longBreakInterval = 4, busy, o
       <div className="time-value">{time(snapshot.remainingMs)}</div>
     </section>
     <p className="gentle-copy">{statusCopy(snapshot)}</p>
-    {cycle && <p className="cycle-copy">{cycle}</p>}
-    <button className="primary-button" disabled={busy} onClick={() => onAction(main[1])}>{main[0]}</button>
+    <span className="phase-icon" aria-hidden>{snapshot.phase === 'focus' ? <TomatoMark /> : <CoffeeMark />}</span>
+    <p className={`cycle-copy${cycle ? '' : ' is-empty'}`}>{cycle ?? ''}</p>
+    <button className="primary-button" disabled={busy} onClick={() => onAction(main[1])}>
+      {mainIcon && <span className="primary-icon" aria-hidden>{mainIcon}</span>}
+      {main[0]}
+    </button>
     <div className="secondary-actions">
       <button disabled={busy} onClick={() => onAction(timerCommands.reset)}><ResetMark/> 重置</button>
       <button disabled={busy} onClick={() => onAction(timerCommands.skip)}><SkipMark/> 跳过</button>

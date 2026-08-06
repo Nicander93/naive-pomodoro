@@ -14,7 +14,7 @@ use std::{
 };
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{Emitter, Manager};
+use tauri::{include_image, Emitter, Manager};
 use tauri_plugin_autostart::ManagerExt;
 use timer::{TimerService, TimerStatus};
 
@@ -50,7 +50,7 @@ fn setup_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
         ],
     )?;
     TrayIconBuilder::with_id("main-tray")
-        .icon(app.default_window_icon().expect("缺少应用图标").clone())
+        .icon(include_image!("icons/tray.png"))
         .tooltip("番茄钟 · 准备开始")
         .menu(&menu)
         .show_menu_on_left_click(false)
@@ -204,6 +204,7 @@ pub fn run() {
             commands::sound_preview,
             commands::window_show_main,
             commands::window_close_reminder,
+            commands::window_open_settings,
             commands::app_quit,
         ])
         .run(tauri::generate_context!())

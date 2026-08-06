@@ -64,9 +64,9 @@ fn remind(app: &AppHandle, state: &AppState, done: &Completion) {
         let window = app.get_webview_window("reminder").or_else(|| {
             WebviewWindowBuilder::new(app, "reminder", WebviewUrl::App("index.html".into()))
                 .title(title)
-                .inner_size(400.0, 330.0)
-                .min_inner_size(360.0, 300.0)
-                .resizable(false)
+                .inner_size(440.0, 460.0)
+                .min_inner_size(380.0, 380.0)
+                .resizable(true)
                 .decorations(false)
                 .always_on_top(true)
                 .skip_taskbar(true)
@@ -76,6 +76,9 @@ fn remind(app: &AppHandle, state: &AppState, done: &Completion) {
                 .ok()
         });
         if let Some(window) = window {
+            // 窗口已存在（上一轮未关闭）时，强制重设尺寸，避免旧窗口尺寸残留
+            let _ = window.set_size(tauri::LogicalSize::new(440.0, 460.0));
+            let _ = window.set_min_size(Some(tauri::LogicalSize::new(380.0, 380.0)));
             let _ = window.show();
             let _ = window.set_focus();
         }
@@ -286,6 +289,15 @@ pub fn window_close_reminder(app: AppHandle) {
     if let Some(w) = app.get_webview_window("reminder") {
         let _ = w.hide();
     }
+}
+#[tauri::command]
+pub fn window_open_settings(app: AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.unminimize();
+        let _ = window.show();
+        let _ = window.set_focus();
+    }
+    let _ = app.emit(crate::events::SHOW_SETTINGS, ());
 }
 #[tauri::command]
 pub fn app_quit(app: AppHandle, state: State<AppState>) {

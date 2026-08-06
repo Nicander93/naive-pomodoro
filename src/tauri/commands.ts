@@ -11,5 +11,5 @@ export const timerCommands = {
 export const settingsCommands = { get: () => invoke<AppSettings>('settings_get'), update: (settings: AppSettings) => invoke<AppSettings>('settings_update', { settings }) }
 export const soundCommands = { preview: (soundId: string) => invoke<void>('sound_preview', { soundId }) }
 export const statisticsCommands = { getToday: () => invoke<DailyStatistics>('statistics_get_today') }
-export const windowCommands = { closeReminder: () => invoke<void>('window_close_reminder') }
+export const windowCommands = { closeReminder: () => invoke<void>('window_close_reminder'), openSettings: () => invoke<void>('window_open_settings') }
 export const appCommands = { quit: () => invoke<void>('app_quit') }

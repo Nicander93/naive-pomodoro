@@ -21,7 +21,7 @@ describe('TimerView', () => {
     const { rerender } = render(<TimerView snapshot={{ ...defaultSnapshot, status: 'running', completedFocusCount: 1 }} statistics={statistics} longBreakInterval={4} busy={false} onAction={() => undefined} onSettings={() => undefined}/>)
     expect(screen.getByRole('button', { name: '暂停一下' })).toBeInTheDocument()
     expect(screen.getByText('保持一点专注')).toBeInTheDocument()
-    expect(screen.getByText('专注中，第 2/4 个番茄')).toBeInTheDocument()
+    expect(screen.getByText('专注中 · 第 2/4 个番茄')).toBeInTheDocument()
     rerender(<TimerView snapshot={{ ...defaultSnapshot, status: 'paused' }} statistics={statistics} busy={false} onAction={() => undefined} onSettings={() => undefined}/>)
     expect(screen.getByRole('button', { name: '继续专注' })).toBeInTheDocument()
   })
@@ -29,6 +29,6 @@ describe('TimerView', () => {
   it('shows end-break action while a break is running', () => {
     render(<TimerView snapshot={{ ...defaultSnapshot, phase: 'shortBreak', status: 'running', completedFocusCount: 1 }} statistics={statistics} busy={false} onAction={() => undefined} onSettings={() => undefined}/>)
     expect(screen.getByRole('button', { name: '结束休息' })).toBeInTheDocument()
-    expect(screen.getByText('休息中，第 1/4 个番茄')).toBeInTheDocument()
+    expect(screen.getByText('休息中 · 第 1/4 个番茄')).toBeInTheDocument()
   })
 })
