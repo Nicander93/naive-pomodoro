@@ -103,9 +103,14 @@ impl AppSettings {
         if !["red", "green", "blue", "purple", "gray"].contains(&self.theme_color.as_str()) {
             return Err("未知的主题颜色");
         }
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
         if !self.reminder_window_enabled && !self.native_notification_enabled && !self.sound_enabled
         {
             return Err("至少需要启用一种提醒方式");
+        }
+        #[cfg(any(target_os = "android", target_os = "ios"))]
+        if !self.native_notification_enabled && !self.sound_enabled {
+            return Err("移动端至少需要启用系统通知或提示音");
         }
         Ok(())
     }

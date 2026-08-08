@@ -3,6 +3,7 @@
   "identifier": "main-window",
   "description": "主窗口的最小权限",
   "windows": ["main"],
+  "platforms": ["linux", "macOS", "windows"],
   "permissions": [
     "core:default",
     "core:window:allow-close",

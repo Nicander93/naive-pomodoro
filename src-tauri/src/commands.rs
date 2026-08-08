@@ -5,9 +5,14 @@ use crate::{
 };
 use serde::Serialize;
 use std::sync::atomic::Ordering;
-use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Emitter, Manager, State};
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+use tauri::{WebviewUrl, WebviewWindowBuilder};
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_notification::NotificationExt;
+#[cfg(any(target_os = "android", target_os = "ios"))]
+use tauri_plugin_notification::Schedule;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -37,6 +42,7 @@ fn finish(
 ) -> Result<TimerSnapshot> {
     let (snapshot, completion) = result.map_err(|e| error("timer_error", e))?;
     let _ = app.emit(crate::events::TIMER_STATE_CHANGED, &snapshot);
+    sync_mobile_notification(app, state, &snapshot);
     if let Some(done) = completion {
         let _ = app.emit(crate::events::TIMER_COMPLETED, &done);
         remind(app, state, &done);
@@ -51,6 +57,7 @@ fn remind(app: &AppHandle, state: &AppState, done: &Completion) {
     } else {
         ("休息结束", "可以继续专注了")
     };
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     if settings.native_notification_enabled {
         let _ = app.notification().builder().title(title).body(body).show();
     }
@@ -61,6 +68,7 @@ fn remind(app: &AppHandle, state: &AppState, done: &Completion) {
             settings.sound_repeat_count,
         );
     }
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     if settings.reminder_window_enabled {
         let window = app.get_webview_window("reminder").or_else(|| {
             WebviewWindowBuilder::new(app, "reminder", WebviewUrl::App("index.html".into()))
@@ -247,18 +255,21 @@ pub fn settings_update(
         .map_err(|e| error("invalid_settings", e))?;
     // The autostart plugin resolves the installed executable. Calling it for every
     // unrelated setting update breaks development/portable builds with os error 2.
-    let launch_at_login_changed = state
-        .settings
-        .read()
-        .map(|current| current.launch_at_login != settings.launch_at_login)
-        .unwrap_or(false);
-    if launch_at_login_changed {
-        let autostart_result = if settings.launch_at_login {
-            app.autolaunch().enable()
-        } else {
-            app.autolaunch().disable()
-        };
-        autostart_result.map_err(|e| error("autostart_error", e.to_string()))?;
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        let launch_at_login_changed = state
+            .settings
+            .read()
+            .map(|current| current.launch_at_login != settings.launch_at_login)
+            .unwrap_or(false);
+        if launch_at_login_changed {
+            let autostart_result = if settings.launch_at_login {
+                app.autolaunch().enable()
+            } else {
+                app.autolaunch().disable()
+            };
+            autostart_result.map_err(|e| error("autostart_error", e.to_string()))?;
+        }
     }
     state
         .timer
@@ -271,6 +282,8 @@ pub fn settings_update(
         .save_settings(&settings)
         .map_err(|e| error("storage_error", e))?;
     *state.settings.write().unwrap() = settings.clone();
+    let snapshot = state.snapshot();
+    sync_mobile_notification(&app, &state, &snapshot);
     let _ = app.emit(crate::events::SETTINGS_CHANGED, &settings);
     Ok(settings)
 }
@@ -286,6 +299,47 @@ pub fn sound_preview(sound_id: String) -> Result<()> {
     play_system_sound(&sound_id, 60, 1);
     Ok(())
 }
+
+#[cfg(any(target_os = "android", target_os = "ios"))]
+fn sync_mobile_notification(app: &AppHandle, state: &AppState, snapshot: &TimerSnapshot) {
+    let notification = app.notification();
+    let _ = notification.cancel_all();
+    let settings = state.settings.read().unwrap().clone();
+    if !settings.native_notification_enabled {
+        return;
+    }
+    if snapshot.status != crate::timer::TimerStatus::Running {
+        return;
+    }
+    let Some(end_at_ms) = snapshot.end_at_ms else {
+        return;
+    };
+    let Ok(date) = time::OffsetDateTime::from_unix_timestamp(end_at_ms / 1000) else {
+        return;
+    };
+    let (title, body) = if snapshot.phase == crate::timer::TimerPhase::Focus {
+        ("专注完成", "休息一下吧")
+    } else {
+        ("休息结束", "可以继续专注了")
+    };
+    let mut builder = notification
+        .builder()
+        .id(10_001)
+        .title(title)
+        .body(body)
+        .schedule(Schedule::At {
+            date,
+            repeating: false,
+            allow_while_idle: true,
+        });
+    if settings.sound_enabled {
+        builder = builder.sound("default");
+    }
+    let _ = builder.show();
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+fn sync_mobile_notification(_: &AppHandle, _: &AppState, _: &TimerSnapshot) {}
 
 #[tauri::command]
 pub fn window_show_main(app: AppHandle) {
@@ -334,6 +388,10 @@ pub fn tick(app: &AppHandle, state: &AppState) {
         (snapshot, completion)
     };
     let _ = app.emit(crate::events::TIMER_STATE_CHANGED, &snapshot);
+    if completion.is_some() {
+        sync_mobile_notification(app, state, &snapshot);
+    }
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     if let Some(tray) = app.tray_by_id("main-tray") {
         let phase = match snapshot.phase {
             crate::timer::TimerPhase::Focus => "专注中",

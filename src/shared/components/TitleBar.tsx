@@ -1,7 +1,9 @@
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { TomatoMark } from './Marks'
+import { isIos } from '../platform'
 
 export function TitleBar() {
+  if (isIos()) return null
   const onMinimize = () => { void getCurrentWindow().minimize() }
   const onMaximize = () => { void getCurrentWindow().toggleMaximize() }
   const onClose = () => { void getCurrentWindow().close() }

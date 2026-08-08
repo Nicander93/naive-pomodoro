@@ -9,9 +9,13 @@ pub struct AppState {
     pub settings: RwLock<AppSettings>,
     pub repositories: Repositories,
     pub is_quitting: AtomicBool,
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     pub tray_status: RwLock<Option<tauri::menu::MenuItem<tauri::Wry>>>,
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     pub tray_toggle: RwLock<Option<tauri::menu::MenuItem<tauri::Wry>>>,
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     pub tray_reset: RwLock<Option<tauri::menu::MenuItem<tauri::Wry>>>,
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     pub tray_skip: RwLock<Option<tauri::menu::MenuItem<tauri::Wry>>>,
 }
 

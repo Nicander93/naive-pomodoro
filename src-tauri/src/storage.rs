@@ -141,7 +141,55 @@ fn local_date() -> String {
     format!("{:04}-{:02}-{:02}", value.year, value.month, value.day)
 }
 
-#[cfg(not(windows))]
+#[cfg(target_vendor = "apple")]
+fn local_date() -> String {
+    use std::ffi::{c_char, c_int, c_long};
+
+    #[repr(C)]
+    struct Tm {
+        second: c_int,
+        minute: c_int,
+        hour: c_int,
+        day: c_int,
+        month: c_int,
+        year: c_int,
+        week_day: c_int,
+        year_day: c_int,
+        is_dst: c_int,
+        utc_offset: c_long,
+        zone: *const c_char,
+    }
+    extern "C" {
+        fn time(value: *mut i64) -> i64;
+        fn localtime_r(value: *const i64, result: *mut Tm) -> *mut Tm;
+    }
+
+    let timestamp = unsafe { time(std::ptr::null_mut()) };
+    let mut value = Tm {
+        second: 0,
+        minute: 0,
+        hour: 0,
+        day: 1,
+        month: 0,
+        year: 70,
+        week_day: 0,
+        year_day: 0,
+        is_dst: 0,
+        utc_offset: 0,
+        zone: std::ptr::null(),
+    };
+    if unsafe { localtime_r(&timestamp, &mut value) }.is_null() {
+        return "1970-01-01".into();
+    }
+    format!(
+        "{:04}-{:02}-{:02}",
+        value.year + 1900,
+        value.month + 1,
+        value.day
+    )
+}
+
+#[cfg(all(not(windows), not(target_vendor = "apple")))]
 fn local_date() -> String {
     "1970-01-01".into()
 }

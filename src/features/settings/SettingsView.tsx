@@ -4,6 +4,7 @@ import type { AppSettings } from '../../tauri/contracts'
 import {
   BackMark, GearMark, InfoNavMark, SoundNavMark, TimerNavMark, TomatoMark,
 } from '../../shared/components/Marks'
+import { isIos } from '../../shared/platform'
 
 const SOUNDS = [
   { id: 'soft-bell', label: '叮咚', icon: '🔔' },
@@ -47,6 +48,7 @@ function Switch({ label, checked, onChange }: { label: string; checked: boolean;
 export function SettingsView({ value, onSaved, onBack }: {
   value: AppSettings; onSaved: (v: AppSettings) => void; onBack: () => void
 }) {
+  const mobile = isIos()
   const [draft, setDraft] = useState(value)
   const [error, setError] = useState('')
   const [updateStatus, setUpdateStatus] = useState('')
@@ -100,7 +102,7 @@ export function SettingsView({ value, onSaved, onBack }: {
           <button className="settings-back" onClick={onBack} aria-label="返回计时"><BackMark /></button>
           {nav.map(item => (
             <button key={item.id} className={active === item.id ? 'active' : ''} onClick={() => setActive(item.id)} aria-current={active === item.id ? 'page' : undefined}>
-              {item.icon}{item.label}
+              {item.icon}<span>{item.label}</span>
             </button>
           ))}
         </aside>
@@ -159,16 +161,18 @@ export function SettingsView({ value, onSaved, onBack }: {
                   </select>
                 </label>
                 <Switch label="启用提示音" checked={draft.soundEnabled} onChange={v => set('soundEnabled', v)} />
-                <Switch label="提醒窗口" checked={draft.reminderWindowEnabled} onChange={v => set('reminderWindowEnabled', v)} />
-                <Switch label="Windows 通知" checked={draft.nativeNotificationEnabled} onChange={v => set('nativeNotificationEnabled', v)} />
+                {!mobile && <Switch label="提醒窗口" checked={draft.reminderWindowEnabled} onChange={v => set('reminderWindowEnabled', v)} />}
+                <Switch label={mobile ? '系统通知' : 'Windows 通知'} checked={draft.nativeNotificationEnabled} onChange={v => set('nativeNotificationEnabled', v)} />
               </section>
             )}
             {active === 'general' && (
               <section>
                 <h2>常规设置</h2>
-                <Switch label="开机启动" checked={draft.launchAtLogin} onChange={v => set('launchAtLogin', v)} />
-                <Switch label="关闭到托盘" checked={draft.closeToTray} onChange={v => set('closeToTray', v)} />
-                <Switch label="启动时显示窗口" checked={draft.showWindowOnLaunch} onChange={v => set('showWindowOnLaunch', v)} />
+                {!mobile && <>
+                  <Switch label="开机启动" checked={draft.launchAtLogin} onChange={v => set('launchAtLogin', v)} />
+                  <Switch label="关闭到托盘" checked={draft.closeToTray} onChange={v => set('closeToTray', v)} />
+                  <Switch label="启动时显示窗口" checked={draft.showWindowOnLaunch} onChange={v => set('showWindowOnLaunch', v)} />
+                </>}
                 <div className="setting-block">
                   <span className="setting-block-label">主题颜色</span>
                   <div className="theme-grid" role="listbox" aria-label="主题颜色">
@@ -186,7 +190,7 @@ export function SettingsView({ value, onSaved, onBack }: {
                     ))}
                   </div>
                 </div>
-                <button className="danger-button" onClick={() => appCommands.quit()}>退出应用</button>
+                {!mobile && <button className="danger-button" onClick={() => appCommands.quit()}>退出应用</button>}
               </section>
             )}
             {active === 'about' && (
@@ -194,7 +198,7 @@ export function SettingsView({ value, onSaved, onBack }: {
                 <TomatoMark className="about-tomato" />
                 <h2>番茄钟</h2>
                 <p>保持一点专注，遇见更好的自己。❤️</p>
-                <small>版本 0.1.5</small>
+                <small>版本 0.1.6</small>
                 <div className="about-links">
                   <button type="button" className="text-link" disabled={checkingUpdate} onClick={checkUpdate}>
                     {checkingUpdate ? '正在检查…' : '检查更新'}

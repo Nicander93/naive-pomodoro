@@ -12,12 +12,20 @@ use std::{
     },
     time::Duration,
 };
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+use tauri::include_image;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{include_image, Emitter, Manager};
+use tauri::{Emitter, Manager};
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use tauri_plugin_autostart::ManagerExt;
-use timer::{TimerService, TimerStatus};
+use timer::TimerService;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+use timer::TimerStatus;
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn show_main(app: &tauri::AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
@@ -26,6 +34,7 @@ fn show_main(app: &tauri::AppHandle) {
     }
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn setup_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
     let status = MenuItem::with_id(app, "status", "🍅 准备开始", false, None::<&str>)?;
     let open = MenuItem::with_id(app, "open", "打开番茄钟", true, None::<&str>)?;
@@ -38,15 +47,7 @@ fn setup_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
     let menu = Menu::with_items(
         app,
         &[
-            &status,
-            &separator,
-            &open,
-            &toggle,
-            &reset,
-            &skip,
-            &separator,
-            &settings,
-            &quit,
+            &status, &separator, &open, &toggle, &reset, &skip, &separator, &settings, &quit,
         ],
     )?;
     TrayIconBuilder::with_id("main-tray")
@@ -120,15 +121,17 @@ fn setup_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
 /// 启动桌面应用。
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default().plugin(tauri_plugin_notification::init());
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    let builder = builder
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             show_main(app)
         }))
-        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec!["--autostart"]),
-        ))
+        ));
+    builder
         .setup(|app| {
             let repositories = storage::Repositories::new(app.path().app_data_dir()?);
             let settings = repositories.load_settings();
@@ -142,21 +145,30 @@ pub fn run() {
                 settings: RwLock::new(settings.clone()),
                 repositories,
                 is_quitting: AtomicBool::new(false),
+                #[cfg(not(any(target_os = "android", target_os = "ios")))]
                 tray_status: RwLock::new(None),
+                #[cfg(not(any(target_os = "android", target_os = "ios")))]
                 tray_toggle: RwLock::new(None),
+                #[cfg(not(any(target_os = "android", target_os = "ios")))]
                 tray_reset: RwLock::new(None),
+                #[cfg(not(any(target_os = "android", target_os = "ios")))]
                 tray_skip: RwLock::new(None),
             });
-            setup_tray(app.handle())?;
-            let autostart = app.autolaunch();
-            let _ = if settings.launch_at_login {
-                autostart.enable()
-            } else {
-                autostart.disable()
-            };
-            if std::env::args().any(|arg| arg == "--autostart") && !settings.show_window_on_launch {
-                if let Some(window) = app.get_webview_window("main") {
-                    let _ = window.hide();
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
+            {
+                setup_tray(app.handle())?;
+                let autostart = app.autolaunch();
+                let _ = if settings.launch_at_login {
+                    autostart.enable()
+                } else {
+                    autostart.disable()
+                };
+                if std::env::args().any(|arg| arg == "--autostart")
+                    && !settings.show_window_on_launch
+                {
+                    if let Some(window) = app.get_webview_window("main") {
+                        let _ = window.hide();
+                    }
                 }
             }
             let handle = app.handle().clone();
@@ -171,20 +183,23 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            if window.label() == "main" {
-                if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                    let state = window.state::<AppState>();
-                    let close_to_tray = state
-                        .settings
-                        .read()
-                        .map(|s| s.close_to_tray)
-                        .unwrap_or(true);
-                    if close_to_tray && !state.is_quitting.load(Ordering::SeqCst) {
-                        api.prevent_close();
-                        let _ = window.hide();
-                    } else {
-                        state.is_quitting.store(true, Ordering::SeqCst);
-                        window.app_handle().exit(0);
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
+            {
+                if window.label() == "main" {
+                    if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                        let state = window.state::<AppState>();
+                        let close_to_tray = state
+                            .settings
+                            .read()
+                            .map(|s| s.close_to_tray)
+                            .unwrap_or(true);
+                        if close_to_tray && !state.is_quitting.load(Ordering::SeqCst) {
+                            api.prevent_close();
+                            let _ = window.hide();
+                        } else {
+                            state.is_quitting.store(true, Ordering::SeqCst);
+                            window.app_handle().exit(0);
+                        }
                     }
                 }
             }

@@ -1,6 +1,6 @@
 # 番茄钟
 
-一个面向 Windows 10/11 x64 的轻量番茄钟。应用使用 Rust 保存唯一计时状态，即使主窗口隐藏到托盘，计时也会继续。
+一个以 Windows 为主要发布平台、正在适配 iOS 的轻量番茄钟。应用使用 Rust 保存唯一计时状态，React 负责界面显示。
 
 ## 截图
 
@@ -35,6 +35,8 @@ pnpm.cmd install
 pnpm.cmd tauri dev
 ```
 
+iOS 目标必须在 macOS、完整 Xcode 和 CocoaPods 环境中初始化与签名。仓库已经隔离桌面专属代码并准备了移动端配置，后续步骤见 [IOS-BUILD.md](./IOS-BUILD.md)。
+
 ## 测试与构建
 
 ```powershell
@@ -62,9 +64,10 @@ React 只显示 Rust 广播的只读快照。Rust 使用绝对 `endAtMs` 判断�
 
 ## 已知限制
 
-- 仅支持 Windows x64，不支持 macOS、Linux、ARM64 和 32 位系统。
+- Windows x64 是当前已验证发布目标；iOS 代码路径已准备，但仍需在 macOS 上完成初始化、签名和真机验收。
 - Windows 通知和开机启动需在安装后的 NSIS 应用中最终验证。
 - 三种提示音由应用在内存中合成并通过 Windows WinMM 播放，不依赖 WebView 或外部音频文件。
+- iOS 前台提示音使用 Web Audio，后台提醒使用系统定时通知；两者仍需在真机上完成验收。
 - V1 不包含任务管理、账号同步、复杂统计和自动更新。
 
 ## License

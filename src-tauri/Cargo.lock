@@ -2024,7 +2024,7 @@ dependencies = [
 
 [[package]]
 name = "naive-pomodoro"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "serde",
  "serde_json",
@@ -2033,6 +2033,7 @@ dependencies = [
  "tauri-plugin-autostart",
  "tauri-plugin-notification",
  "tauri-plugin-single-instance",
+ "time",
 ]
 
 [[package]]

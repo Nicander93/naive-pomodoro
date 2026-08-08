@@ -3,9 +3,10 @@ import { TimerView } from '../features/timer/TimerView'
 import { useTimerSnapshot } from '../features/timer/useTimerSnapshot'
 import { SettingsView } from '../features/settings/SettingsView'
 import { TitleBar } from '../shared/components/TitleBar'
-import { settingsCommands, statisticsCommands } from '../tauri/commands'
+import { notificationCommands, settingsCommands, soundCommands, statisticsCommands } from '../tauri/commands'
 import { appEvents } from '../tauri/events'
 import type { AppSettings, DailyStatistics } from '../tauri/contracts'
+import { isIos } from '../shared/platform'
 
 export function MainApp() {
   const { snapshot, loading, error, run } = useTimerSnapshot()
@@ -31,6 +32,24 @@ export function MainApp() {
   useEffect(() => {
     statisticsCommands.getToday().then(setStatistics).catch(e => setAppError(String(e)))
   }, [snapshot.status])
+
+  useEffect(() => {
+    if (!isIos() || !settings?.soundEnabled) return
+    let off: (() => void) | undefined
+    appEvents.onTimerCompleted(() => {
+      soundCommands.playMobile(
+        settings.soundId,
+        settings.soundVolume,
+        settings.soundRepeatCount,
+      ).catch(e => setAppError(String(e)))
+    }).then(fn => off = fn).catch(e => setAppError(String(e)))
+    return () => off?.()
+  }, [settings?.soundEnabled, settings?.soundId, settings?.soundVolume, settings?.soundRepeatCount])
+
+  useEffect(() => {
+    if (!isIos() || !settings?.nativeNotificationEnabled) return
+    notificationCommands.ensurePermission().catch(e => setAppError(String(e)))
+  }, [settings?.nativeNotificationEnabled])
 
   const action = async (fn: () => Promise<typeof snapshot>) => {
     setBusy(true)

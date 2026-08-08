@@ -63,16 +63,16 @@ describe('SettingsView', () => {
 
   it('shows the result of an update check', async () => {
     mocks.checkUpdate.mockResolvedValue({
-      currentVersion: '0.1.5',
-      latestVersion: '0.1.5',
+      currentVersion: '0.1.6',
+      latestVersion: '0.1.6',
       updateAvailable: false,
-      releaseUrl: 'https://github.com/Nicander93/naive-pomodoro/releases/tag/v0.1.5',
+      releaseUrl: 'https://github.com/Nicander93/naive-pomodoro/releases/tag/v0.1.6',
     })
     render(<SettingsView value={settings} onSaved={vi.fn()} onBack={vi.fn()} />)
 
     fireEvent.click(screen.getByRole('button', { name: '关于我们' }))
     fireEvent.click(screen.getByRole('button', { name: '检查更新' }))
 
-    expect(await screen.findByText('已是最新版本 0.1.5')).toBeInTheDocument()
+    expect(await screen.findByText('已是最新版本 0.1.6')).toBeInTheDocument()
   })
 })
