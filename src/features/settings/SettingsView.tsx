@@ -49,6 +49,8 @@ export function SettingsView({ value, onSaved, onBack }: {
 }) {
   const [draft, setDraft] = useState(value)
   const [error, setError] = useState('')
+  const [updateStatus, setUpdateStatus] = useState('')
+  const [checkingUpdate, setCheckingUpdate] = useState(false)
   const [active, setActive] = useState<'timer' | 'sound' | 'general' | 'about'>('timer')
   const draftRef = useRef(value)
   const saveQueue = useRef(Promise.resolve())
@@ -74,6 +76,22 @@ export function SettingsView({ value, onSaved, onBack }: {
     { id: 'general' as const, icon: <GearMark />, label: '常规设置' },
     { id: 'about' as const, icon: <InfoNavMark />, label: '关于我们' },
   ]
+
+  const checkUpdate = async () => {
+    setCheckingUpdate(true)
+    setUpdateStatus('')
+    setError('')
+    try {
+      const info = await appCommands.checkUpdate()
+      setUpdateStatus(info.updateAvailable
+        ? `发现新版本 ${info.latestVersion}`
+        : `已是最新版本 ${info.currentVersion}`)
+    } catch (e) {
+      setError(typeof e === 'object' && e && 'message' in e ? String(e.message) : String(e))
+    } finally {
+      setCheckingUpdate(false)
+    }
+  }
 
   return (
     <main className="settings-page">
@@ -176,12 +194,15 @@ export function SettingsView({ value, onSaved, onBack }: {
                 <TomatoMark className="about-tomato" />
                 <h2>番茄钟</h2>
                 <p>保持一点专注，遇见更好的自己。❤️</p>
-                <small>版本 0.1.4</small>
+                <small>版本 0.1.5</small>
                 <div className="about-links">
-                  <button type="button" className="text-link">检查更新</button>
+                  <button type="button" className="text-link" disabled={checkingUpdate} onClick={checkUpdate}>
+                    {checkingUpdate ? '正在检查…' : '检查更新'}
+                  </button>
                   <button type="button" className="text-link">用户协议</button>
                   <button type="button" className="text-link">隐私政策</button>
                 </div>
+                {updateStatus && <p className="update-status" role="status">{updateStatus}</p>}
               </section>
             )}
             {error && <p className="error-message" role="status">{error}</p>}

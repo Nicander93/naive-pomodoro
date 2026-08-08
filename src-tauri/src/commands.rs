@@ -15,6 +15,7 @@ pub struct AppErrorPayload {
     pub code: String,
     pub message: String,
 }
+
 type Result<T> = std::result::Result<T, AppErrorPayload>;
 
 fn error(code: &str, message: impl Into<String>) -> AppErrorPayload {
@@ -244,12 +245,21 @@ pub fn settings_update(
     settings
         .validate()
         .map_err(|e| error("invalid_settings", e))?;
-    let autostart_result = if settings.launch_at_login {
-        app.autolaunch().enable()
-    } else {
-        app.autolaunch().disable()
-    };
-    autostart_result.map_err(|e| error("autostart_error", e.to_string()))?;
+    // The autostart plugin resolves the installed executable. Calling it for every
+    // unrelated setting update breaks development/portable builds with os error 2.
+    let launch_at_login_changed = state
+        .settings
+        .read()
+        .map(|current| current.launch_at_login != settings.launch_at_login)
+        .unwrap_or(false);
+    if launch_at_login_changed {
+        let autostart_result = if settings.launch_at_login {
+            app.autolaunch().enable()
+        } else {
+            app.autolaunch().disable()
+        };
+        autostart_result.map_err(|e| error("autostart_error", e.to_string()))?;
+    }
     state
         .timer
         .lock()
@@ -276,6 +286,7 @@ pub fn sound_preview(sound_id: String) -> Result<()> {
     play_system_sound(&sound_id, 60, 1);
     Ok(())
 }
+
 #[tauri::command]
 pub fn window_show_main(app: AppHandle) {
     if let Some(window) = app.get_webview_window("main") {

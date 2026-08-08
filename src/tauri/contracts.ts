@@ -8,6 +8,13 @@ export interface AppSettings {
   launchAtLogin: boolean; closeToTray: boolean; showWindowOnLaunch: boolean
   themeColor: string
 }
+
+export interface UpdateInfo {
+  currentVersion: string
+  latestVersion: string
+  updateAvailable: boolean
+  releaseUrl: string
+}
 export interface DailyStatistics { date: string; completedFocusCount: number; focusedMinutes: number; completedSessionIds: string[] }
 export interface TimerCompletedEvent { sessionId: string; phase: TimerPhase; nextPhase: TimerPhase }
 export const defaultSnapshot: TimerSnapshot = { phase: 'focus', status: 'idle', durationMs: 1_500_000, remainingMs: 1_500_000, endAtMs: null, completedFocusCount: 0, nextPhase: 'shortBreak' }

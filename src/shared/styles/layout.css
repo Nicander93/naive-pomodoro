@@ -578,6 +578,7 @@
   color: var(--accent);
 }
 .error-message { color: #9e3f36; font-size: .75rem; }
+.update-status { color: var(--accent); font-size: .75rem; margin: .75rem 0 0; }
 
 .title-bar {
   flex: 0 0 auto;
